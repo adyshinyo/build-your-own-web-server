@@ -1,0 +1,4 @@
+/* Contoh file statis kedua, untuk membuktikan MIME type text/css.
+   Landing page memakai CSS inline; file ini ada sebagai bukti server
+   menyajikan lebih dari satu jenis file dengan benar. */
+body { margin: 0; }

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your Own Web Server — Ady Shinyo</title>
+<style>
+  :root {
+    --bg: #14100d;
+    --panel: #1e1915;
+    --ink: #f2e9dd;
+    --muted: #b8a894;
+    --ember: #e4572e;
+    --gold: #f2b134;
+    --line: #3a2f26;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 72px; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 12px;
+  }
+  h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.12; margin: 0 0 16px; }
+  h1 .ember { color: var(--ember); }
+  .lede { font-size: 18px; color: var(--muted); margin: 0 0 36px; }
+  .lede code, p code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--gold);
+  }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  h2 { font-size: 20px; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--gold); }
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .demo-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input {
+    flex: 1 1 220px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    padding: 10px 14px;
+    font-size: 16px;
+  }
+  button {
+    background: var(--ember);
+    color: #fff7ee;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #c9451f; }
+  button:active { transform: translateY(1px); }
+  pre {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 14px;
+    margin: 14px 0 0;
+    min-height: 52px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  footer { color: var(--muted); font-size: 14px; margin-top: 36px; }
+  @media (prefers-reduced-motion: reduce) {
+    button:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Build Your Own X · Proyek Portofolio</p>
+  <h1>Web server ini kubangun <span class="ember">dari nol</span>.</h1>
+  <p class="lede">
+    Halaman yang kamu baca ini disajikan oleh server Python yang kutulis sendiri
+    memakai raw socket — tanpa <code>http.server</code>, tanpa framework.
+    Server membaca byte dari jaringan, mem-parse request HTTP-nya sendiri,
+    lalu menulis response-nya sendiri.
+  </p>
+
+  <section>
+    <h2>Apa yang bisa dia lakukan</h2>
+    <ul>
+      <li>Menyajikan file statis dari folder <code>public/</code> dengan MIME type yang benar</li>
+      <li>Endpoint JSON: <a href="/api/hello">/api/hello</a></li>
+      <li>Endpoint POST <code>/api/echo</code> yang mengembalikan kirimanmu</li>
+      <li>Perlindungan path traversal, halaman 404, method HEAD</li>
+      <li>Koneksi ditangani per-thread, jadi banyak pengunjung sekaligus bisa dilayani</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Coba sendiri: POST ke /api/echo</h2>
+    <p>Ketik sesuatu, klik kirim, dan server akan mengembalikannya sebagai JSON.</p>
+    <div class="demo-row">
+      <input id="pesan" type="text" value="Halo, server!" aria-label="Pesan untuk dikirim ke /api/echo">
+      <button id="kirim" type="button">Kirim</button>
+    </div>
+    <pre id="hasil" aria-live="polite">Response dari server akan muncul di sini.</pre>
+  </section>
+
+  <section>
+    <h2>Kenapa membangun sendiri?</h2>
+    <p>
+      Framework menyembunyikan banyak hal. Dengan menulis parser HTTP sendiri,
+      aku jadi paham apa yang sebenarnya terjadi antara browser dan server:
+      request line, headers, <code>Content-Length</code>, status code, dan kenapa
+      satu baris kosong bisa memisahkan header dari body.
+    </p>
+  </section>
+
+  <footer>
+    Dibangun oleh Ady Shinyo · Python 3, standard library saja ·
+    Terinspirasi <a href="https://github.com/codecrafters-io/build-your-own-x">build-your-own-x</a>
+  </footer>
+</main>
+
+<script>
+  const input = document.getElementById("pesan");
+  const hasil = document.getElementById("hasil");
+  document.getElementById("kirim").addEventListener("click", async () => {
+    hasil.textContent = "Mengirim…";
+    try {
+      const res = await fetch("/api/echo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pesan: input.value }),
+      });
+      hasil.textContent = JSON.stringify(await res.json(), null, 2);
+    } catch (err) {
+      hasil.textContent = "Gagal: " + err.message;
+    }
+  });
+</script>
+</body>
+</html>
